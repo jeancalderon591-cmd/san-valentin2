@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daysa & Jean 💖</title>
+  <style>
+    body{
+      margin:0;font-family:'Poppins',sans-serif;
+      background:linear-gradient(135deg,#ff6f91,#ff9671);
+      min-height:100vh;display:flex;justify-content:center;align-items:center;
+      color:#fff;overflow:hidden;
+      position:relative;
+    }
+    .page{
+      display:none;text-align:center;padding:25px;max-width:420px;width:90%;
+      background:rgba(255,255,255,.15);border-radius:20px;backdrop-filter:blur(10px);
+      box-shadow:0 20px 40px rgba(0,0,0,.25);animation:fadeIn .8s ease;position:relative;z-index:2;
+    }
+    .page.active{display:block}
+    h1{font-size:2rem} h2{font-weight:normal}
+    .names{font-size:1.5rem;font-weight:bold;margin-bottom:15px}
+    button{margin-top:20px;padding:12px 24px;border:none;border-radius:30px;
+      font-size:1rem;cursor:pointer;transition:.3s}
+    .next{background:#fff;color:#ff4d6d}
+    #yesBtn{background:#ff4d6d;color:#fff}
+    #noBtn{background:#fff;color:#ff4d6d;position:relative}
+    .result{font-size:2.6rem;margin-top:30px;display:none;font-weight:bold}
+
+    /* corazones */
+    .hearts{position:fixed;inset:0;pointer-events:none;z-index:0}
+    .heart{position:absolute;bottom:-20px;font-size:22px;animation:floatUp linear infinite;opacity:.9}
+    @keyframes floatUp{to{transform:translateY(-120vh)}}
+
+    /* confeti */
+    .confetti{position:fixed;top:-10px;font-size:20px;animation:confettiFall linear infinite}
+    @keyframes confettiFall{to{transform:translateY(110vh) rotate(720deg)}}
+
+    /* queso cayendo continuamente */
+    .cheese{position:fixed;font-size:40px;animation:cheeseFall linear forwards;pointer-events:none;}
+    @keyframes cheeseFall{
+      0% { transform: translateY(-50px) scale(1); opacity:1; }
+      100% { transform: translateY(110vh) scale(1); opacity:1; }
+    }
+
+    @keyframes fadeIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+  </style>
+</head>
+<body>
+
+<div class="hearts" id="hearts"></div>
+<div id="effects"></div>
+
+<audio src="https://cdn.pixabay.com/audio/2022/02/23/audio_4c6f8c6d7a.mp3" autoplay loop></audio>
+
+<!-- PÁGINA 1 -->
+<div class="page active">
+  <h1>💘 Feliz San Valentín 💘</h1>
+  <div class="names">Daysa & Jean</div>
+  <p>Esta página es solo para recordarte cuánto te quiero y para que veas que necesitaba tiempo para hacerlo especial 💖</p>
+  <button class="next" onclick="nextPage()">Continuar 💌</button>
+</div>
+
+<!-- PÁGINA 2 -->
+<div class="page">
+  <h2>Nuestra historia ⏳</h2>
+  <p>Llevamos juntos:</p>
+  <h2 id="counter"></h2>
+  <button class="next" onclick="nextPage()">Siguiente 💕</button>
+  <p> Espero que este contador nunca se acabe </p>
+</div>
+
+<!-- PÁGINA 3 -->
+<div class="page">
+  <h2>Primera vez ✨</h2>
+  <p>23 de agosto de 2024, la primera vez que nos vimos y creo que quedamos flechados los dos en el Papagayo 🌅</p>
+  <button class="next" onclick="nextPage()">Siguiente 💞</button>
+</div>
+
+<!-- PÁGINA 4 -->
+<div class="page">
+  <h2>Nuestro primer beso 💋</h2>
+  <p>9 de marzo, nunca olvidare ese dia tan especial, exactamente a las 3:58 me hiciste muy feliz</p>
+  <button class="next" onclick="nextPage()">Siguiente 💖</button>
+</div>
+
+<!-- FINAL -->
+<div class="page">
+  <h2>¿Quieres ser mi San Valentín? 💘</h2>
+  <button id="yesBtn">Sí 💕</button>
+  <button id="noBtn">No 🙈</button>
+  <div class="result" id="result">💖 TE AMO DAYSA ERES MI ALMA GEMELA ❤️ 💖</div>
+</div>
+
+<script>
+  const pages = document.querySelectorAll('.page'); let current = 0;
+  function nextPage() {
+    pages[current].classList.remove('active');
+    current++;
+    pages[current].classList.add('active');
+  }
+
+  // contador desde 9 de marzo de 2025
+  const start = new Date('2025-03-09');
+  function updateCounter() {
+    const now = new Date();
+    let years = now.getFullYear() - start.getFullYear();
+    let months = now.getMonth() - start.getMonth();
+    let days = now.getDate() - start.getDate();
+
+    if (days < 0) {
+      months--;
+      const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+      days += prevMonth.getDate();
+    }
+    if (months < 0) {
+      years--;
+      months += 12;
+    }
+
+    document.getElementById('counter').innerText =
+      `${years} años, ${months} meses y ${days} días juntos 💕`;
+  }
+  updateCounter();
+  setInterval(updateCounter, 60000);
+
+  // botones
+  const yesBtn = document.getElementById('yesBtn');
+  const noBtn = document.getElementById('noBtn');
+  const result = document.getElementById('result'); let scale = 1;
+
+  noBtn.addEventListener('mouseover', () => {
+    noBtn.style.transform = `translate(${Math.random()*160-80}px,${Math.random()*160-80}px)`;
+    scale += .2; yesBtn.style.transform = `scale(${scale})`;
+  });
+
+  yesBtn.addEventListener('click', () => {
+    result.style.display = 'block';
+    yesBtn.style.display = 'none';
+    noBtn.style.display = 'none';
+    launchConfetti();
+  });
+
+  // corazones flotantes continuamente
+  const hearts = document.getElementById('hearts');
+  function spawnHeart() {
+    const h = document.createElement('div');
+    h.className = 'heart';
+    h.textContent = '❤️';
+    h.style.left = Math.random()*100+'vw';
+    h.style.fontSize = (14 + Math.random()*20)+'px';
+    h.style.animationDuration = (3 + Math.random()*3)+'s';
+    hearts.appendChild(h);
+    setTimeout(()=>h.remove(),7000);
+  }
+  setInterval(spawnHeart, 200);
+
+  // confeti
+  function launchConfetti() {
+    for(let i=0;i<80;i++){
+      const c = document.createElement('div'); c.className='confetti';
+      c.textContent = ['🎉','✨','💖','💕'][Math.floor(Math.random()*4)];
+      c.style.left = Math.random()*100+'vw';
+      c.style.fontSize = (16 + Math.random()*20)+'px';
+      c.style.animationDuration = (2 + Math.random()*3)+'s';
+      document.getElementById('effects').appendChild(c);
+      setTimeout(()=>c.remove(),5000);
+    }
+  }
+
+  // queso cayendo continuamente
+  function spawnCheese() {
+    const q = document.createElement('div'); q.className = 'cheese'; q.textContent = '🧀';
+    q.style.left = Math.random()*100+'vw';
+    q.style.animationDuration = (4 + Math.random()*3)+'s';
+    document.body.appendChild(q);
+    setTimeout(()=>q.remove(),4000);
+  }
+  setInterval(spawnCheese, 500); // lluvia continua de queso
+
+</script>
+</body>
+</html>
